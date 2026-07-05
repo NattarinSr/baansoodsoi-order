@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>สั่งวัตถุดิบ — บ้านสวดซอย</title>
+<style>
+:root{
+  --bg:#F8F7F4;--surface:#FFFFFF;--surface2:#F2F0EC;
+  --text:#1A1917;--text2:#6B6860;--text3:#A09D98;
+  --accent:#2C5F2E;--accent-light:#EAF2EA;--accent-text:#1E4020;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.11);
+  --warn:#92400E;--warn-bg:#FEF3C7;
+  --danger:#B91C1C;--danger-bg:#FEE2E2;
+  --rp:999px;--rc:16px;--rs:10px;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,'Helvetica Neue',sans-serif;min-height:100dvh}
+.header{background:rgba(248,247,244,.88);padding:calc(var(--st) + 12px) 20px 12px;border-bottom:.5px solid var(--border2)}
+.header-row{display:flex;justify-content:space-between;align-items:center}
+.header-title{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.header-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.stats-pills{display:flex;gap:8px;margin-top:10px}
+.stat-pill{background:var(--surface);border:.5px solid var(--border2);border-radius:var(--rp);padding:5px 14px;font-size:13px;color:var(--text2);display:flex;align-items:center;gap:5px}
+.stat-pill strong{color:var(--text);font-weight:600}
+.clear-btn{height:34px;padding:0 14px;border-radius:var(--rp);border:.5px solid var(--border2);background:transparent;color:var(--text2);font-size:13px;cursor:pointer}
+.controls-sticky{position:sticky;top:0;z-index:90;background:rgba(248,247,244,.92);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--border2);padding-bottom:8px}
+.tab-bar{display:flex;padding:10px 16px 0;gap:6px}
+.tab-btn{flex:1;height:38px;border-radius:var(--rp);border:.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.tab-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.search-wrap{padding:8px 16px 0}
+.search-inner{position:relative;display:flex;align-items:center;background:var(--surface);border:.5px solid var(--border2);border-radius:var(--rp)}
+.search-icon{position:absolute;left:14px;color:var(--text3);font-size:15px;pointer-events:none}
+.search-input{width:100%;height:40px;padding:0 40px;border:none;background:transparent;font-size:15px;color:var(--text);outline:none}
+.search-input::placeholder{color:var(--text3)}
+.search-clear{position:absolute;right:12px;color:var(--text3);font-size:18px;background:none;border:none;cursor:pointer;display:none;padding:4px}
+.cats-scroll{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 0;scrollbar-width:none}
+.cats-scroll::-webkit-scrollbar{display:none}
+.cat-pill{flex-shrink:0;height:32px;padding:0 14px;border-radius:var(--rp);border:.5px solid var(--border2);background:var(--surface);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.cat-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.section{padding:0 16px;margin-bottom:6px}
+.section-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;padding:14px 0 6px}
+.cards-list{display:flex;flex-direction:column;gap:1px}
+.item-row{background:var(--surface);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.item-row:first-child{border-radius:var(--rc) var(--rc) 0 0}
+.item-row:last-child{border-radius:0 0 var(--rc) var(--rc)}
+.item-row:only-child{border-radius:var(--rc)}
+.item-row.ordered{background:var(--accent-light)}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:15px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-tag-custom{display:inline-block;font-size:10px;font-weight:600;background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.qty-control{display:flex;align-items:center;gap:7px}
+.qty-btn{width:30px;height:30px;border-radius:50%;border:.5px solid var(--border2);background:var(--bg);color:var(--text);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-weight:300}
+.qty-btn:active{background:var(--surface2)}
+.qty-num{min-width:26px;text-align:center;font-size:15px;font-weight:600;color:var(--text)}
+.unit-sel{height:28px;border:.5px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text2);font-size:12px;padding:0 4px;max-width:52px}
+.del-item{width:28px;height:28px;border-radius:50%;border:none;background:var(--danger-bg);color:var(--danger);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.add-section{margin:10px 16px 0;background:var(--surface);border-radius:var(--rc);border:.5px solid var(--border2);overflow:hidden}
+.add-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer}
+.add-header-left{display:flex;align-items:center;gap:8px}
+.add-icon{width:28px;height:28px;border-radius:50%;background:var(--accent-light);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:18px}
+.add-title{font-size:14px;font-weight:600;color:var(--text)}
+.add-chevron{color:var(--text3);font-size:12px;transition:transform .2s}
+.add-chevron.open{transform:rotate(180deg)}
+.add-body{padding:0 16px 16px;display:none}
+.add-body.open{display:block}
+.field-row{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field-label{font-size:12px;color:var(--text2);font-weight:500}
+.field-input,.field-select{width:100%;height:40px;padding:0 12px;border:.5px solid var(--border2);border-radius:var(--rs);background:var(--bg);color:var(--text);font-size:15px;outline:none}
+.field-input:focus,.field-select:focus{border-color:var(--accent)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.add-btn{width:100%;height:44px;border-radius:var(--rs);border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.add-error{font-size:12px;color:var(--danger);margin-top:8px;min-height:16px}
+.summary-card{margin:12px 16px;background:var(--surface);border-radius:var(--rc);border:.5px solid var(--border2);padding:16px}
+.summary-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.summary-stat{background:var(--bg);border-radius:var(--rs);padding:12px}
+.summary-stat-num{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.summary-stat-lbl{font-size:12px;color:var(--text3);margin-top:2px}
+.summary-cat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:.5px solid var(--border)}
+.summary-cat-row:last-child{border-bottom:none}
+.summary-cat-name{font-size:14px;color:var(--text)}
+.summary-cat-badge{font-size:12px;font-weight:600;color:var(--accent-text);background:var(--accent-light);border-radius:var(--rp);padding:2px 10px}
+.order-group-header{padding:14px 20px 6px;display:flex;align-items:center;justify-content:space-between}
+.order-group-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.order-group-count{font-size:11px;color:var(--text3)}
+.order-list{margin:0 16px;border-radius:var(--rc);overflow:hidden}
+.order-row{display:flex;align-items:center;padding:12px 16px;background:var(--surface);border-bottom:.5px solid var(--border)}
+.order-row:last-child{border-bottom:none}
+.order-name{flex:1;font-size:15px;color:var(--text);font-weight:500}
+.order-right{text-align:right}
+.order-qty{font-size:17px;font-weight:700;color:var(--accent-text)}
+.order-unit{font-size:12px;color:var(--text3);margin-top:1px}
+.action-btns{display:flex;gap:10px;padding:12px 16px 32px}
+.save-btn{flex:1;height:52px;border-radius:var(--rc);border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.save-btn:active{opacity:.85}
+.line-btn{flex:1;height:52px;border-radius:var(--rc);border:none;background:#06C755;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.line-btn:active{opacity:.85}
+.line-logo{width:22px;height:22px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3);font-size:15px;line-height:1.8}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.bottom-pad{height:20px}
+.toast{position:fixed;bottom:calc(var(--sb) + 80px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:10px 22px;border-radius:var(--rp);font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div class="header-title">ร้านอาหารบ้านสุดซอย</div>
+      <div class="header-sub" id="date-label"></div>
+    </div>
+    <button class="clear-btn" onclick="clearAll()">ล้างทั้งหมด</button>
+  </div>
+  <div class="stats-pills">
+    <div class="stat-pill"><strong id="s-items">0</strong> รายการ</div>
+    <div class="stat-pill">รวม <strong id="s-qty">0</strong> หน่วย</div>
+  </div>
+</div>
+
+<div class="controls-sticky">
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-order-btn" onclick="switchTab('order')">สั่งของ</button>
+    <button class="tab-btn" id="tab-summary-btn" onclick="switchTab('summary')">สรุปรายการ</button>
+  </div>
+  <div class="search-wrap" id="search-wrap">
+    <div class="search-inner">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="search" placeholder="ค้นหาวัตถุดิบ..." id="search" autocomplete="off"/>
+      <button class="search-clear" id="search-clear" onclick="clearSearch()">×</button>
+    </div>
+  </div>
+  <div class="cats-scroll" id="cat-pills"></div>
+</div>
+
+<!-- ORDER TAB -->
+<div id="tab-order" style="display:block;padding-bottom:80px">
+  <div id="main-content"></div>
+  <div class="add-section">
+    <div class="add-header" onclick="toggleAdd()">
+      <div class="add-header-left">
+        <div class="add-icon">＋</div>
+        <div class="add-title">เพิ่มรายการนอกระบบ</div>
+      </div>
+      <span class="add-chevron" id="add-chevron">▼</span>
+    </div>
+    <div class="add-body" id="add-body">
+      <div class="field-row">
+        <div class="field-label">ชื่อวัตถุดิบ</div>
+        <input class="field-input" type="text" id="new-name" placeholder="เช่น ว่านหางจระเข้"/>
+      </div>
+      <div class="two-col">
+        <div class="field-row">
+          <div class="field-label">หมวดหมู่</div>
+          <select class="field-select" id="new-cat">
+            <option>ผัก</option><option>เนื้อสัตว์</option><option>เส้น/ข้าว</option>
+            <option>เครื่องปรุง</option><option>เครื่องเคียง</option><option>พริกแกง</option>
+            <option>ไข่</option><option>แมคโคร</option><option>เครื่องดื่ม</option>
+            <option>ขนมหวาน</option><option>ผลไม้</option><option selected>อื่นๆ</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field-label">หน่วย</div>
+          <select class="field-select" id="new-unit">
+            <option>กก.</option><option>ขีด</option><option>กรัม</option><option>ลัง</option>
+            <option>แพ็ค</option><option>ถุง</option><option>ขวด</option><option>ลิตร</option>
+            <option>แกลลอน</option><option>โหล</option><option>ใบ</option><option>ชิ้น</option>
+            <option>กล่อง</option><option>ตัว</option><option>หัว</option><option>ลูก</option><option>อัน</option>
+          </select>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addCustom()">เพิ่มรายการ</button>
+      <div class="add-error" id="add-error"></div>
+    </div>
+  </div>
+  <div class="bottom-pad"></div>
+</div>
+
+<!-- SUMMARY TAB -->
+<div id="tab-summary" style="display:none;padding-bottom:30px">
+  <div id="summary-content"></div>
+  <div class="action-btns" id="action-btns" style="display:none">
+    <button class="line-btn" onclick="sendToLine()">
+      <svg class="line-logo" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.08 2 11.1c0 2.7 1.3 5.12 3.35 6.83-.14.5-.9 3.06-.93 3.26 0 0-.02.15.08.21.1.06.21.02.21.02.27-.04 3.14-2.06 3.62-2.4.96.23 1.97.35 3 .35 5.52 0 10-4.08 10-9.1C22 6.08 17.52 2 12 2z"/></svg>
+      ส่ง Line
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS={
+  'ผัก':['มะละกอ','แครอท','ถั่วฝักยาว','ผักชีฝรั่ง','ต้นหอม','หอมแดง','ผักบุ้ง','ตะไคร้','ข่าอ่อน','มะเขือเทศ','ใบมะกรูด','พริกแดงจินดา','มะนาว','มะเขือเปราะ','มะเขือพวง','ใบโหระพา','ขึ้นช่าย','ผักกาดขาว','กระเทียม กีบใหญ่','กระเทียม กีบเล็ก','กะหล่ำปลี','คะน้า','แตงกวา','มะม่วงเปรี้ยว','ถั่วงอก','กุยช่าย ใบผัดไท','ใบกะเพรา','หอมใหญ่','ขิงอ่อน','พริกยักษ์ สีเหลือง','พริกยักษ์ สีแดง','พริกยักษ์ สีเขียว','กระเฉด','เห็ดฟาง','ผักกาดหอม','พริกแห้ง','พริกเหลือง','ผักชีไทย','เกียมช่าย','หน่อไม้ต้ม','กระชาย','ใบเตย','กล้วยไข่'],
+  'เนื้อสัตว์':['ปีกไก่เต็ม','เนื้อ','สะโพกไก่','กุ้ง','กุ้งก้ามกราม','ปลาหมึก','ปลาสลิด','ปลาเค็ม','ปลากระพง','ปลาช่อน','เอ็นข้อไก่','เนื้อปู','หมูสามชั้น','คอหมูย่าง','หมูสับ','กระดูกอ่อนหมู','สะโพกหมู','หอยแมลงภู่'],
+  'เส้น/ข้าว':['เส้นผัดไทย','เส้นใหญ่','วุ้นเส้น','เส้นหมี่','ข้าวสาร'],
+  'เครื่องเคียง':['เต้าหู้ ไข่','เต้าหู้เหลือง','กุ้งแห้ง','ปูเค็ม','น้ำปลาร้า','เม็ดมะม่วงหิมพานต์ ดิบ','ถั่วลิสง ดิบ','ปลากรอบ','งา','น้ำตาลปี๊บ','น้ำเชื่อม'],
+  'เครื่องปรุง':['ซีอิ๊วขาว','ซีอิ๊วฝาเขียว','น้ำส้มสายชู','น้ำมันงา','มะขามเปียก','พริกเผา','น้ำจิ้มสุกี้ ขวดใหญ่ ตราแชมป์','น้ำมัน','น้ำมันพริกเผา','ซอสพริก','ซอสมะเขือเทศ','ซอสมายองเนส','น้ำมันหอย','น้ำตาลขาว','เกลือ','ชูรส','น้ำจิ้มไก่','น้ำปลา','เนย','เหล้าจีน','นมข้นจืด','นมข้นหวาน','น้ำจิ้มบ๊วย','เต้าเจี้ยว','พริกไทยป่น'],
+  'พริกแกง':['พริกแกงเผ็ด','พริกแกงส้ม','พริกแกงใต้','พริกแกงเขียวหวาน'],
+  'ไข่':['ไข่ไก่','ไข่เค็ม','ไข่แดงเค็ม'],
+  'แมคโคร':['เฟรนช์ฟรายส์','หมูยอ','ไส้กรอกอีสาน','กุนเชียง','แหนมซี่โครงหมู','แหนม','แป้งทอดกรอบ','กะทิ','ข้าวเกรียบมโนราห์ดิบ'],
+  'อื่นๆ':['ถุงแกง 5*7','ถุงแกง 4*7','ถุงหิ้ว 6*14','กระดาษซับน้ำมัน','ถ่าน','แฮอกอฮอหม้อไฟ','ใบตอง'],
+  'เครื่องดื่ม':['เบียร์ลีโอ','เบียร์สิงห์','เบียร์ไฮเนเก้น','เบียร์ช้าง','น้ำเปล่า','โซดา','เป๊ปซี่','เป๊ปซี่ zero','เบียร์สิงห์สด','สไปร์ท','น้ำผลไม้ปั่น','มะพร้าว'],
+  'ขนมหวาน':['ลอดช่องวัดเจษ','ไอติมกะทิ , เครื่องขนมหวาน'],
+  'ผลไม้':['ดอกไม้']
+};
+const UNITS=['กก.','ขีด','กรัม','ลัง','แพ็ค','ถุง','ขวด','ลิตร','แกลลอน','โหล','ใบ','ชิ้น','กล่อง','ตัว','หัว','ลูก','อัน'];
+
+const orders={},customs={};
+let activeCat='ทั้งหมด',q='',currentTab='order';
+
+const now=new Date();
+document.getElementById('date-label').textContent=now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+function safeId(s){return 'r-'+s.replace(/[^\wก-๙]/g,'_')}
+function getItemCat(n){for(const[c,items] of Object.entries(CATS)){if(items.includes(n))return c;}return customs[n]?customs[n].cat:'อื่นๆ'}
+function getAllItems(){const s=new Set(),a=[];for(const items of Object.values(CATS)){for(const i of items){if(!s.has(i)){s.add(i);a.push(i);}}}for(const n of Object.keys(customs)){if(!s.has(n)){s.add(n);a.push(n);}}return a}
+function getOrdered(){return Object.entries(orders).filter(([,o])=>o.qty>0)}
+
+function switchTab(tab){
+  currentTab=tab;
+  ['order','summary'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+    document.getElementById('tab-'+t+'-btn').className='tab-btn'+(t===tab?' active':'');
+  });
+  document.getElementById('search-wrap').style.display=tab==='order'?'':'none';
+  document.getElementById('cat-pills').style.display=tab==='order'?'flex':'none';
+  if(tab==='summary')renderSummary();
+}
+
+function renderCats(){
+  const cats=['ทั้งหมด',...Object.keys(CATS)];
+  document.getElementById('cat-pills').innerHTML=cats.map(c=>`<button class="cat-pill${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){activeCat=c;renderCats();renderItems()}
+function getFiltered(){return getAllItems().filter(item=>{const mc=activeCat==='ทั้งหมด'||getItemCat(item)===activeCat;const ms=!q||item.includes(q);return mc&&ms})}
+function unitSelect(item){
+  const u=(orders[item]&&orders[item].unit)||'กก.';
+  return`<select class="unit-sel" onchange="setU('${item}',this.value)">${UNITS.map(x=>`<option${x===u?' selected':''}>${x}</option>`).join('')}</select>`;
+}
+function renderItems(){
+  const items=getFiltered(),el=document.getElementById('main-content');
+  if(!items.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div>ไม่พบรายการ</div>`;return}
+  if(activeCat==='ทั้งหมด'&&!q){
+    let html='';
+    for(const[cat,catItems] of Object.entries(CATS)){
+      const extra=Object.keys(customs).filter(n=>customs[n]&&customs[n].cat===cat);
+      const merged=[...new Set(catItems),...extra].filter(i=>items.includes(i));
+      if(!merged.length)continue;
+      html+=`<div class="section"><div class="section-label">${cat}</div><div class="cards-list">${merged.map(rowHTML).join('')}</div></div>`;
+    }
+    el.innerHTML=html;
+  } else {
+    el.innerHTML=`<div class="section"><div class="cards-list">${items.map(rowHTML).join('')}</div></div>`;
+  }
+  updateStats();
+}
+function rowHTML(item){
+  const isC=!!customs[item],ord=orders[item]||{qty:0,unit:'กก.'},on=ord.qty>0,id=safeId(item);
+  const delBtn=isC?`<button class="del-item" onclick="delCustom('${item}')">✕</button>`:'';
+  return`<div class="item-row${on?' ordered':''}" id="${id}"><div class="item-info"><div class="item-name">${item}${isC?'<span class="item-tag-custom">เพิ่มเอง</span>':''}</div></div><div class="qty-control"><button class="qty-btn" onclick="chg('${item}',-1)">−</button><div class="qty-num" id="qn-${id}">${ord.qty}</div><button class="qty-btn" onclick="chg('${item}',1)">+</button>${unitSelect(item)}${delBtn}</div></div>`;
+}
+function chg(item,d){
+  if(!orders[item])orders[item]={qty:0,unit:'กก.'};
+  orders[item].qty=Math.max(0,orders[item].qty+d);
+  const id=safeId(item),row=document.getElementById(id);
+  if(row){const qn=document.getElementById('qn-'+id);if(qn)qn.textContent=orders[item].qty;if(orders[item].qty>0)row.classList.add('ordered');else row.classList.remove('ordered')}
+  updateStats();
+}
+function setU(item,u){if(!orders[item])orders[item]={qty:0,unit:u};else orders[item].unit=u}
+function updateStats(){
+  let ti=0,tq=0;for(const o of Object.values(orders)){if(o.qty>0){ti++;tq+=o.qty;}}
+  document.getElementById('s-items').textContent=ti;document.getElementById('s-qty').textContent=tq;
+}
+function clearAll(){if(!confirm('ล้างรายการทั้งหมด?'))return;for(const k of Object.keys(orders))orders[k]={qty:0,unit:(orders[k]&&orders[k].unit)||'กก.'};renderItems();if(currentTab==='summary')renderSummary()}
+function addCustom(){
+  const name=document.getElementById('new-name').value.trim(),errEl=document.getElementById('add-error');
+  if(!name){errEl.textContent='กรุณาระบุชื่อวัตถุดิบ';return}
+  if(getAllItems().includes(name)){errEl.textContent=`"${name}" มีอยู่แล้ว`;return}
+  errEl.textContent='';customs[name]={cat:document.getElementById('new-cat').value};
+  orders[name]={qty:1,unit:document.getElementById('new-unit').value};
+  document.getElementById('new-name').value='';renderCats();renderItems();
+  document.getElementById('add-body').classList.remove('open');document.getElementById('add-chevron').classList.remove('open');
+}
+function delCustom(item){delete customs[item];delete orders[item];renderItems()}
+function toggleAdd(){document.getElementById('add-body').classList.toggle('open');document.getElementById('add-chevron').classList.toggle('open')}
+
+function renderSummary(){
+  const ordered=getOrdered(),el=document.getElementById('summary-content');
+  if(!ordered.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div>ยังไม่มีรายการที่สั่ง<br><span style="font-size:13px">กลับไปแท็บ "สั่งของ"</span></div>`;document.getElementById('action-btns').style.display='none';return}
+  const totalQty=ordered.reduce((s,[,o])=>s+o.qty,0);
+  const grouped={};
+  for(const[item,ord] of ordered){const c=getItemCat(item);if(!grouped[c])grouped[c]=[];grouped[c].push({item,qty:ord.qty,unit:ord.unit})}
+  const catCount=Object.keys(grouped).length;
+  let html=`<div class="summary-card"><div class="summary-title">ภาพรวม</div><div class="summary-grid">
+    <div class="summary-stat"><div class="summary-stat-num">${ordered.length}</div><div class="summary-stat-lbl">รายการทั้งหมด</div></div>
+    <div class="summary-stat"><div class="summary-stat-num">${totalQty}</div><div class="summary-stat-lbl">จำนวนหน่วยรวม</div></div>
+    <div class="summary-stat"><div class="summary-stat-num">${catCount}</div><div class="summary-stat-lbl">หมวดหมู่</div></div>
+    <div class="summary-stat"><div class="summary-stat-num">${Object.keys(customs).filter(n=>ordered.find(([i])=>i===n)).length}</div><div class="summary-stat-lbl">รายการเพิ่มเอง</div></div>
+  </div><div style="margin-top:14px"><div class="summary-title" style="margin-bottom:8px">จำนวนต่อหมวด</div>
+    ${Object.entries(grouped).map(([cat,items])=>`<div class="summary-cat-row"><div class="summary-cat-name">${cat}</div><span class="summary-cat-badge">${items.length} รายการ</span></div>`).join('')}
+  </div></div>`;
+  for(const[cat,items] of Object.entries(grouped)){
+    html+=`<div class="order-group-header"><div class="order-group-label">${cat}</div><div class="order-group-count">${items.length} รายการ</div></div><div class="order-list">${items.map(({item,qty,unit})=>`<div class="order-row"><div class="order-name">${item}</div><div class="order-right"><div class="order-qty">${qty}</div><div class="order-unit">${unit}</div></div></div>`).join('')}</div>`;
+  }
+  el.innerHTML=html;document.getElementById('action-btns').style.display='flex';
+}
+
+function sendToLine(){
+  const ordered=getOrdered();if(!ordered.length)return;
+  const grouped={};
+  for(const[item,ord] of ordered){const c=getItemCat(item);if(!grouped[c])grouped[c]=[];grouped[c].push({item,qty:ord.qty,unit:ord.unit})}
+  const dateStr=now.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  let msg=`📋 รายการสั่งวัตถุดิบ\n${dateStr}\n${'─'.repeat(22)}\n`;
+  for(const[cat,items] of Object.entries(grouped)){msg+=`\n▪ ${cat}\n`;for(const{item,qty,unit} of items){msg+=`  • ${item} ${qty} ${unit}\n`;}}
+  msg+=`${'─'.repeat(22)}\nรวม ${ordered.length} รายการ`;
+  window.open('https://line.me/R/share?text='+encodeURIComponent(msg),'_blank');
+}
+
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+
+document.getElementById('search').addEventListener('input',e=>{q=e.target.value;document.getElementById('search-clear').style.display=q?'block':'none';renderItems()});
+function clearSearch(){document.getElementById('search').value='';q='';document.getElementById('search-clear').style.display='none';renderItems()}
+
+renderCats();renderItems();
+</script>
+</body>
+</html>
